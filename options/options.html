@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto-Click Extension Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Auto-Click Extension Settings</h1>
+      <div class="header-actions">
+        <button class="btn btn-secondary" id="exportBtn">Export Settings</button>
+        <button class="btn btn-secondary" id="importBtn">Import Settings</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+      </div>
+    </header>
+    
+    <main class="main">
+      <!-- General Settings -->
+      <section class="settings-section">
+        <h2>General Settings</h2>
+        
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="label-text">Enable Extension</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="enabledToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </label>
+        </div>
+        
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="label-text">Hover Debounce Delay (ms)</span>
+            <div class="input-with-info">
+              <input type="number" id="debounceInput" min="100" max="10000" step="100" class="input-field">
+              <span class="info-text">Delay before clicking after hover detection</span>
+            </div>
+          </label>
+        </div>
+        
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="label-text">Toast Notification Position</span>
+            <select id="toastPositionSelect" class="select-field">
+              <option value="top-left">Top Left</option>
+              <option value="top-right">Top Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-right">Bottom Right</option>
+              <option value="center">Center</option>
+            </select>
+          </label>
+        </div>
+        
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="label-text">Require Key Press</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="requireKeyToggle">
+              <span class="toggle-slider"></span>
+            </label>
+          </label>
+        </div>
+        
+        <div class="setting-group" id="modifierKeyGroup">
+          <label class="setting-label">
+            <span class="label-text">Modifier Key</span>
+            <select id="modifierKeySelect" class="select-field">
+              <option value="ctrl">Ctrl</option>
+              <option value="alt">Alt</option>
+              <option value="shift">Shift</option>
+              <option value="meta">Cmd/Meta</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      
+      <!-- CSS Selectors -->
+      <section class="settings-section">
+        <div class="section-header">
+          <h2>CSS Selectors</h2>
+          <button class="btn btn-primary" id="addSelectorBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Selector
+          </button>
+        </div>
+        
+        <div class="selectors-container" id="selectorsContainer">
+          <div class="empty-state" id="emptyState">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <h3>No Selectors Added</h3>
+            <p>Add CSS selectors to automatically click elements when hovering over pages.</p>
+            <button class="btn btn-primary" id="addFirstSelectorBtn">
+              Add Your First Selector
+            </button>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Help Section -->
+      <section class="settings-section">
+        <h2>Help & Examples</h2>
+        
+        <div class="help-content">
+          <div class="help-item">
+            <h4>CSS Selector Examples:</h4>
+            <ul class="help-list">
+              <li><code>.cta-button</code> - Elements with class "cta-button"</li>
+              <li><code>#submit-btn</code> - Element with ID "submit-btn"</li>
+              <li><code>button[type="submit"]</code> - Submit buttons</li>
+              <li><code>a.download-link</code> - Links with class "download-link"</li>
+              <li><code>.modal .close-button</code> - Close buttons inside modals</li>
+            </ul>
+          </div>
+          
+          <div class="help-item">
+            <h4>Domain Filtering:</h4>
+            <ul class="help-list">
+              <li>Leave domain empty to apply to all websites</li>
+              <li>Use exact domain: <code>example.com</code></li>
+              <li>Domain-specific selectors take priority over global ones</li>
+            </ul>
+          </div>
+          
+          <div class="help-item">
+            <h4>How It Works:</h4>
+            <ol class="help-list">
+              <li>Move your mouse over any browser page</li>
+              <li>Hold the required key (if enabled) while hovering</li>
+              <li>After the debounce delay, the extension will click the first matching element</li>
+              <li>You'll see a toast notification with the result</li>
+            </ol>
+          </div>
+          
+          <div class="help-item">
+            <h4>Keyboard Control:</h4>
+            <ul class="help-list">
+              <li><strong>Require Key Press:</strong> Only click when a modifier key is held</li>
+              <li><strong>Available Keys:</strong> Ctrl, Alt, Shift, or Cmd/Meta</li>
+              <li><strong>Usage:</strong> Hold the key while hovering to trigger clicks</li>
+              <li><strong>Immediate Trigger:</strong> Press key while timer is running to click immediately</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+    
+    <!-- Save Status -->
+    <div class="save-status" id="saveStatus">
+      <div class="save-status-content">
+        <svg class="save-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 12l2 2 4-4"></path>
+          <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"></path>
+        </svg>
+        <span class="save-text">Settings saved successfully</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Selector Modal -->
+  <div class="modal-overlay" id="selectorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add CSS Selector</h3>
+        <button class="modal-close" id="modalClose">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="selectorInput" class="form-label">CSS Selector *</label>
+          <input type="text" id="selectorInput" class="input-field" placeholder=".cta-button, #submit-btn, button[type='submit']">
+          <span class="form-help">Enter a valid CSS selector</span>
+        </div>
+        
+        <div class="form-group">
+          <label for="domainInput" class="form-label">Domain (optional)</label>
+          <input type="text" id="domainInput" class="input-field" placeholder="example.com">
+          <span class="form-help">Leave empty to apply to all websites</span>
+        </div>
+        
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="selectorEnabledInput" checked>
+            <span class="checkbox-text">Enable this selector</span>
+          </label>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+        <button class="btn btn-primary" id="modalSave">Save Selector</button>
+      </div>
+    </div>
+  </div>
+  
+  <script src="options.js"></script>
+</body>
+</html>

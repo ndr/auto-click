@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Click Extension Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007cba;
+        }
+        
+        .test-button {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .test-button:hover {
+            background: #005a87;
+        }
+        
+        .cta-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .cta-button:hover {
+            background: #218838;
+        }
+        
+        .download-link {
+            display: inline-block;
+            background: #17a2b8;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin: 10px;
+        }
+        
+        .download-link:hover {
+            background: #138496;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .close-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status.hidden {
+            display: none;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        #clickCounter {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007cba;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Auto-Click Extension Test Page</h1>
+    <p>This page is designed to test the Auto-Click Chrome Extension. Try hovering over this page with different selectors configured.</p>
+    
+    <div id="clickCounter">Clicks detected: 0</div>
+    
+    <div class="status hidden" id="statusMessage">Ready for testing</div>
+    
+    <div class="test-section">
+        <h3>Test Buttons</h3>
+        <p>Use these selectors to test different button types:</p>
+        <ul>
+            <li><code>.test-button</code> - Generic test buttons</li>
+            <li><code>.cta-button</code> - Call-to-action button</li>
+            <li><code>#special-button</code> - Button with specific ID</li>
+            <li><code>button[data-action="test"]</code> - Button with data attribute</li>
+        </ul>
+        
+        <button class="test-button" onclick="handleClick('Generic Test Button')">Generic Test Button</button>
+        <button class="cta-button" onclick="handleClick('CTA Button')">Call to Action</button>
+        <button id="special-button" class="test-button" onclick="handleClick('Special Button')">Special Button</button>
+        <button class="test-button" data-action="test" onclick="handleClick('Data Button')">Data Attribute Button</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test Links</h3>
+        <p>Use these selectors for link testing:</p>
+        <ul>
+            <li><code>.download-link</code> - Download links</li>
+            <li><code>a[href="#test"]</code> - Links with specific href</li>
+        </ul>
+        
+        <a href="#test" class="download-link" onclick="handleClick('Download Link'); return false;">Download Link</a>
+        <a href="#test" onclick="handleClick('Regular Link'); return false;">Regular Link</a>
+    </div>
+    
+    <div class="test-section">
+        <h3>Modal Test</h3>
+        <p>Use <code>.modal .close-button</code> to test modal interactions:</p>
+        <button class="test-button" onclick="showModal()">Open Modal</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Form Elements</h3>
+        <p>Test with form-related selectors:</p>
+        <ul>
+            <li><code>input[type="submit"]</code> - Submit inputs</li>
+            <li><code>button[type="submit"]</code> - Submit buttons</li>
+        </ul>
+        
+        <form onsubmit="handleClick('Form Submit'); return false;">
+            <input type="text" placeholder="Test input" style="margin: 10px; padding: 8px;">
+            <input type="submit" value="Submit Input" style="margin: 10px; padding: 8px 16px;">
+            <button type="submit" class="test-button">Submit Button</button>
+        </form>
+    </div>
+    
+    <div class="test-section">
+        <h3>Dynamic Content</h3>
+        <p>Test with dynamically added elements:</p>
+        <button class="test-button" onclick="addDynamicButton()">Add Dynamic Button</button>
+        <div id="dynamic-container"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Hover Behavior Test</h3>
+        <p><strong>Test One-Click-Per-Hover:</strong> Keep your mouse over this page after a click occurs. It should NOT click again until you move your mouse out and back in.</p>
+        <div style="background: #e7f3ff; padding: 15px; border-radius: 6px; margin: 10px 0;">
+            <strong>Expected Behavior:</strong>
+            <ol>
+                <li>Hover over page → Wait for debounce → Click occurs ✅</li>
+                <li>Keep mouse on page → NO additional clicks ✅</li>
+                <li>Move mouse out of page → Move back in → Click occurs again ✅</li>
+            </ol>
+        </div>
+        <div id="hoverTestCounter" style="font-size: 18px; font-weight: bold; color: #dc3545;">
+            Hover sessions: 0 | Total clicks: 0
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Shadow DOM Test</h3>
+        <p>Test clicking elements inside Shadow DOM:</p>
+        <ul class="help-list">
+            <li><code>.shadow-button</code> - Button inside shadow root</li>
+            <li><code>.nested-shadow-btn</code> - Button in nested shadow root</li>
+        </ul>
+        <div id="shadowHost" style="border: 2px solid #007cba; padding: 10px; margin: 10px 0;">
+            Shadow DOM content will be created here via JavaScript
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h3>Iframe Test</h3>
+        <p>Test clicking elements inside iframes:</p>
+        <ul class="help-list">
+            <li><code>.iframe-button</code> - Button inside iframe</li>
+        </ul>
+        <iframe id="testIframe" style="width: 100%; height: 200px; border: 2px solid #28a745; margin: 10px 0;"></iframe>
+    </div>
+    
+    <!-- Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <h3>Test Modal</h3>
+            <p>This modal tests the close button selector.</p>
+            <button class="close-button" onclick="closeModal()">Close Modal</button>
+        </div>
+    </div>
+    
+    <script>
+        let clickCount = 0;
+        let hoverSessions = 0;
+        let isCurrentlyHovering = false;
+        
+        function handleClick(buttonName) {
+            clickCount++;
+            document.getElementById('clickCounter').textContent = `Clicks detected: ${clickCount}`;
+            updateHoverCounter();
+            
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = `Clicked: ${buttonName}`;
+            statusEl.className = 'status success';
+            
+            setTimeout(() => {
+                statusEl.className = 'status hidden';
+            }, 3000);
+            
+            console.log(`Auto-Click Extension Test: ${buttonName} was clicked`);
+        }
+        
+        function updateHoverCounter() {
+            document.getElementById('hoverTestCounter').textContent = 
+                `Hover sessions: ${hoverSessions} | Total clicks: ${clickCount}`;
+        }
+        
+        // Track hover sessions for testing
+        document.addEventListener('mouseenter', () => {
+            if (!isCurrentlyHovering) {
+                hoverSessions++;
+                isCurrentlyHovering = true;
+                updateHoverCounter();
+                console.log(`Hover session ${hoverSessions} started`);
+            }
+        });
+        
+        document.addEventListener('mouseleave', () => {
+            if (isCurrentlyHovering) {
+                isCurrentlyHovering = false;
+                console.log(`Hover session ended`);
+            }
+        });
+        
+        function showModal() {
+            document.getElementById('testModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('testModal').style.display = 'none';
+            handleClick('Modal Close Button');
+        }
+        
+        function addDynamicButton() {
+            const container = document.getElementById('dynamic-container');
+            const button = document.createElement('button');
+            button.className = 'test-button dynamic-button';
+            button.textContent = 'Dynamic Button';
+            button.onclick = () => handleClick('Dynamic Button');
+            container.appendChild(button);
+        }
+        
+        // Create Shadow DOM content
+        function createShadowDOM() {
+            const shadowHost = document.getElementById('shadowHost');
+            const shadowRoot = shadowHost.attachShadow({ mode: 'open' });
+            
+            shadowRoot.innerHTML = `
+                <style>
+                    .shadow-button {
+                        background: #007cba;
+                        color: white;
+                        border: none;
+                        padding: 12px 24px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        margin: 10px;
+                        font-size: 16px;
+                    }
+                    .shadow-button:hover {
+                        background: #005a87;
+                    }
+                    .nested-shadow-host {
+                        border: 1px solid #ccc;
+                        padding: 10px;
+                        margin: 10px 0;
+                        background: #f0f0f0;
+                    }
+                </style>
+                <h4>Shadow DOM Content</h4>
+                <button class="shadow-button">Shadow DOM Button</button>
+                <div class="nested-shadow-host" id="nestedShadowHost">
+                    <p>Nested shadow root will be created here</p>
+                </div>
+            `;
+            
+            // Create nested shadow root
+            const nestedHost = shadowRoot.getElementById('nestedShadowHost');
+            const nestedShadow = nestedHost.attachShadow({ mode: 'open' });
+            nestedShadow.innerHTML = `
+                <style>
+                    .nested-shadow-btn {
+                        background: #28a745;
+                        color: white;
+                        border: none;
+                        padding: 8px 16px;
+                        border-radius: 4px;
+                        cursor: pointer;
+                    }
+                </style>
+                <h5>Nested Shadow DOM</h5>
+                <button class="nested-shadow-btn">Nested Shadow Button</button>
+            `;
+            
+            // Add event listeners
+            shadowRoot.querySelector('.shadow-button').onclick = () => handleClick('Shadow DOM Button');
+            nestedShadow.querySelector('.nested-shadow-btn').onclick = () => handleClick('Nested Shadow Button');
+        }
+        
+        // Create iframe content
+        function createIframeContent() {
+            const iframe = document.getElementById('testIframe');
+            iframe.onload = () => {
+                const iframeDoc = iframe.contentDocument;
+                iframeDoc.body.innerHTML = `
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .iframe-button {
+                            background: #28a745;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                            font-size: 16px;
+                        }
+                        .iframe-button:hover {
+                            background: #218838;
+                        }
+                    </style>
+                    <h4>Iframe Content</h4>
+                    <p>This button is inside an iframe:</p>
+                    <button class="iframe-button">Iframe Button</button>
+                `;
+                
+                iframeDoc.querySelector('.iframe-button').onclick = () => {
+                    // Call parent window's function
+                    window.parent.handleClick('Iframe Button');
+                };
+            };
+            
+            // Create inline iframe content
+            iframe.src = 'data:text/html,<html><body></body></html>';
+        }
+        
+        // Initialize shadow DOM and iframe content
+        document.addEventListener('DOMContentLoaded', () => {
+            createShadowDOM();
+            createIframeContent();
+        });
+        
+        // Log page load
+        console.log('Auto-Click Extension Test Page loaded');
+        
+        // Show initial status
+        setTimeout(() => {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = 'Page loaded - Ready for testing!';
+            statusEl.className = 'status info';
+        }, 1000);
+    </script>
+</body>
+</html>
