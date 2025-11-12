@@ -6,13 +6,11 @@ class OptionsManager {
       enabled: false,
       debounceMs: 1000,
       toastPosition: 'top-right',
-      selectors: [],
-      requireKeyPress: false,
-      modifierKey: 'ctrl'
+      selectors: []
     };
-    
+
     this.currentEditingId = null;
-    
+
     this.init();
   }
   
@@ -22,9 +20,6 @@ class OptionsManager {
       enabledToggle: document.getElementById('enabledToggle'),
       debounceInput: document.getElementById('debounceInput'),
       toastPositionSelect: document.getElementById('toastPositionSelect'),
-      requireKeyToggle: document.getElementById('requireKeyToggle'),
-      modifierKeySelect: document.getElementById('modifierKeySelect'),
-      modifierKeyGroup: document.getElementById('modifierKeyGroup'),
       selectorsContainer: document.getElementById('selectorsContainer'),
       emptyState: document.getElementById('emptyState'),
       addSelectorBtn: document.getElementById('addSelectorBtn'),
@@ -32,7 +27,7 @@ class OptionsManager {
       importBtn: document.getElementById('importBtn'),
       importFile: document.getElementById('importFile'),
       saveStatus: document.getElementById('saveStatus'),
-      
+
       // Modal elements
       selectorModal: document.getElementById('selectorModal'),
       modalTitle: document.getElementById('modalTitle'),
@@ -43,13 +38,13 @@ class OptionsManager {
       domainInput: document.getElementById('domainInput'),
       selectorEnabledInput: document.getElementById('selectorEnabledInput')
     };
-    
+
     // Setup event listeners
     this.setupEventListeners();
-    
+
     // Load settings
     await this.loadSettings();
-    
+
     // Update UI
     this.updateUI();
   }
@@ -59,12 +54,7 @@ class OptionsManager {
     this.elements.enabledToggle.addEventListener('change', () => this.saveSettings());
     this.elements.debounceInput.addEventListener('input', () => this.saveSettings());
     this.elements.toastPositionSelect.addEventListener('change', () => this.saveSettings());
-    this.elements.requireKeyToggle.addEventListener('change', () => {
-      this.toggleModifierKeyGroup();
-      this.saveSettings();
-    });
-    this.elements.modifierKeySelect.addEventListener('change', () => this.saveSettings());
-    
+
     // Selector management
     this.elements.addSelectorBtn.addEventListener('click', () => this.openSelectorModal());
     
@@ -109,15 +99,13 @@ class OptionsManager {
     this.settings.enabled = this.elements.enabledToggle.checked;
     this.settings.debounceMs = parseInt(this.elements.debounceInput.value) || 1000;
     this.settings.toastPosition = this.elements.toastPositionSelect.value;
-    this.settings.requireKeyPress = this.elements.requireKeyToggle.checked;
-    this.settings.modifierKey = this.elements.modifierKeySelect.value;
-    
+
     try {
       const response = await chrome.runtime.sendMessage({
         type: 'UPDATE_SETTINGS',
         payload: this.settings
       });
-      
+
       if (response.success) {
         this.showSaveStatus();
         this.updateUI();
@@ -132,21 +120,11 @@ class OptionsManager {
     this.elements.enabledToggle.checked = this.settings.enabled;
     this.elements.debounceInput.value = this.settings.debounceMs;
     this.elements.toastPositionSelect.value = this.settings.toastPosition;
-    this.elements.requireKeyToggle.checked = this.settings.requireKeyPress;
-    this.elements.modifierKeySelect.value = this.settings.modifierKey;
-    
-    // Show/hide modifier key group
-    this.toggleModifierKeyGroup();
-    
+
     // Update selectors display
     this.updateSelectorsDisplay();
   }
-  
-  toggleModifierKeyGroup() {
-    const isVisible = this.elements.requireKeyToggle.checked;
-    this.elements.modifierKeyGroup.style.display = isVisible ? 'block' : 'none';
-  }
-  
+
   updateSelectorsDisplay() {
     const container = this.elements.selectorsContainer;
     

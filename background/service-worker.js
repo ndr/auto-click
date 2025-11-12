@@ -6,11 +6,9 @@ class AutoClickManager {
       enabled: false,
       debounceMs: 1000,
       toastPosition: 'top-right',
-      selectors: [],
-      requireKeyPress: false,
-      modifierKey: 'ctrl'
+      selectors: []
     };
-    
+
     this.init();
   }
   
@@ -18,19 +16,22 @@ class AutoClickManager {
     // Load settings on startup
     const settings = await this.getSettings();
     console.log('Auto-Click Extension initialized with settings:', settings);
-    
+
     // Setup message listeners
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       this.handleMessage(message, sender, sendResponse);
       return true; // Keep message channel open for async responses
     });
-    
+
     // Listen for tab updates to inject content script if needed
     chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       if (changeInfo.status === 'complete' && tab.url && !tab.url.startsWith('chrome://')) {
         this.injectContentScriptIfNeeded(tabId);
       }
     });
+
+    // Create context menu
+    this.createContextMenu();
   }
   
   async handleMessage(message, sender, sendResponse) {
@@ -123,6 +124,41 @@ class AutoClickManager {
     // This would require maintaining popup connections
     // For now, we'll let the popup poll for status updates
     console.log('Broadcasting to popup:', message);
+  }
+
+  createContextMenu() {
+    // Remove existing menu items first
+    chrome.contextMenus.removeAll(() => {
+      // Create context menu item
+      chrome.contextMenus.create({
+        id: 'toggle-autoclick',
+        title: 'Enable Auto-Click Overlay',
+        contexts: ['page', 'frame'],
+        documentUrlPatterns: ['http://*/*', 'https://*/*']
+      });
+
+      // Listen for context menu clicks
+      chrome.contextMenus.onClicked.addListener((info, tab) => {
+        this.handleContextMenuClick(info, tab);
+      });
+    });
+  }
+
+  async handleContextMenuClick(info, tab) {
+    if (info.menuItemId === 'toggle-autoclick') {
+      const settings = await this.getSettings();
+      const newEnabledState = !settings.enabled;
+
+      // Update settings
+      await this.updateSettings({ enabled: newEnabledState });
+
+      // Update context menu title
+      chrome.contextMenus.update('toggle-autoclick', {
+        title: newEnabledState ? 'Disable Auto-Click Overlay' : 'Enable Auto-Click Overlay'
+      });
+
+      console.log(`Auto-Click ${newEnabledState ? 'enabled' : 'disabled'} for tab ${tab.id}`);
+    }
   }
 }
 

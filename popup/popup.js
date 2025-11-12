@@ -18,18 +18,17 @@ class PopupManager {
       selectorCount: document.getElementById('selectorCount'),
       debounceValue: document.getElementById('debounceValue'),
       currentDomain: document.getElementById('currentDomain'),
-      keyRequired: document.getElementById('keyRequired'),
       openOptionsBtn: document.getElementById('openOptionsBtn'),
       testClickBtn: document.getElementById('testClickBtn'),
       activityList: document.getElementById('activityList')
     };
-    
+
     // Setup event listeners
     this.setupEventListeners();
-    
+
     // Load initial data
     await this.loadData();
-    
+
     // Update UI
     this.updateUI();
   }
@@ -85,18 +84,7 @@ class PopupManager {
     const activeSelectors = this.settings.selectors.filter(s => s.enabled);
     this.elements.selectorCount.textContent = activeSelectors.length;
     this.elements.debounceValue.textContent = `${this.settings.debounceMs}ms`;
-    
-    // Update key requirement
-    if (this.settings.requireKeyPress) {
-      this.elements.keyRequired.textContent = this.settings.modifierKey.toUpperCase();
-      this.elements.keyRequired.style.color = '#f59e0b';
-      this.elements.keyRequired.style.fontWeight = 'bold';
-    } else {
-      this.elements.keyRequired.textContent = 'No';
-      this.elements.keyRequired.style.color = '#64748b';
-      this.elements.keyRequired.style.fontWeight = 'normal';
-    }
-    
+
     // Update current domain
     if (this.currentTab && this.currentTab.url) {
       try {

@@ -55,27 +55,6 @@
           </label>
         </div>
         
-        <div class="setting-group">
-          <label class="setting-label">
-            <span class="label-text">Require Key Press</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="requireKeyToggle">
-              <span class="toggle-slider"></span>
-            </label>
-          </label>
-        </div>
-        
-        <div class="setting-group" id="modifierKeyGroup">
-          <label class="setting-label">
-            <span class="label-text">Modifier Key</span>
-            <select id="modifierKeySelect" class="select-field">
-              <option value="ctrl">Ctrl</option>
-              <option value="alt">Alt</option>
-              <option value="shift">Shift</option>
-              <option value="meta">Cmd/Meta</option>
-            </select>
-          </label>
-        </div>
       </section>
       
       <!-- CSS Selectors -->
@@ -134,21 +113,12 @@
           <div class="help-item">
             <h4>How It Works:</h4>
             <ol class="help-list">
+              <li>Enable the extension using the context menu (right-click on any page)</li>
               <li>Move your mouse over any browser page</li>
-              <li>Hold the required key (if enabled) while hovering</li>
-              <li>After the debounce delay, the extension will click the first matching element</li>
+              <li>After the debounce delay, a blue overlay button will appear</li>
+              <li>Click the overlay to trigger the auto-click action</li>
               <li>You'll see a toast notification with the result</li>
             </ol>
-          </div>
-          
-          <div class="help-item">
-            <h4>Keyboard Control:</h4>
-            <ul class="help-list">
-              <li><strong>Require Key Press:</strong> Only click when a modifier key is held</li>
-              <li><strong>Available Keys:</strong> Ctrl, Alt, Shift, or Cmd/Meta</li>
-              <li><strong>Usage:</strong> Hold the key while hovering to trigger clicks</li>
-              <li><strong>Immediate Trigger:</strong> Press key while timer is running to click immediately</li>
-            </ul>
           </div>
         </div>
       </section>
