@@ -34,16 +34,6 @@
         
         <div class="setting-group">
           <label class="setting-label">
-            <span class="label-text">Hover Debounce Delay (ms)</span>
-            <div class="input-with-info">
-              <input type="number" id="debounceInput" min="100" max="10000" step="100" class="input-field">
-              <span class="info-text">Delay before clicking after hover detection</span>
-            </div>
-          </label>
-        </div>
-        
-        <div class="setting-group">
-          <label class="setting-label">
             <span class="label-text">Toast Notification Position</span>
             <select id="toastPositionSelect" class="select-field">
               <option value="top-left">Top Left</option>
@@ -114,10 +104,10 @@
             <h4>How It Works:</h4>
             <ol class="help-list">
               <li>Enable the extension using the context menu (right-click on any page)</li>
-              <li>Move your mouse over any browser page</li>
-              <li>After the debounce delay, a blue overlay button will appear</li>
+              <li>Hover your mouse over the page to show the blue overlay button</li>
               <li>Click the overlay to trigger the auto-click action</li>
               <li>You'll see a toast notification with the result</li>
+              <li>The overlay uses CSS hover detection, so it works even on inactive tabs</li>
             </ol>
           </div>
         </div>

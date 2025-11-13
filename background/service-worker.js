@@ -4,7 +4,6 @@ class AutoClickManager {
   constructor() {
     this.defaultSettings = {
       enabled: false,
-      debounceMs: 1000,
       toastPosition: 'top-right',
       selectors: []
     };

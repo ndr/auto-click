@@ -10,15 +10,13 @@ if (window.autoClickExtensionLoaded) {
     constructor() {
       this.settings = {
         enabled: false,
-        debounceMs: 1000,
         toastPosition: 'top-right',
         selectors: []
       };
 
-      this.hoverTimer = null;
-      this.isHovering = false;
       this.toastContainer = null;
       this.overlayButton = null;
+      this.styleElement = null;
 
       this.init();
     }
@@ -26,9 +24,6 @@ if (window.autoClickExtensionLoaded) {
   async init() {
     // Get initial settings
     await this.loadSettings();
-
-    // Setup hover detection
-    this.setupHoverDetection();
 
     // Setup message listener
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -39,8 +34,14 @@ if (window.autoClickExtensionLoaded) {
     // Create toast container
     this.createToastContainer();
 
+    // Inject CSS styles
+    this.injectStyles();
+
     // Create overlay button
     this.createOverlayButton();
+
+    // Update overlay visibility based on settings
+    this.updateOverlayVisibility();
 
     console.log('Auto-Click content script initialized');
   }
@@ -67,16 +68,14 @@ if (window.autoClickExtensionLoaded) {
         this.settings = { ...this.settings, ...message.payload };
         console.log('Auto-Click: Settings updated:', this.settings);
 
-        // Hide overlay if disabled
-        if (!this.settings.enabled) {
-          this.hideOverlay();
-        }
+        // Update overlay visibility based on new settings
+        this.updateOverlayVisibility();
 
         sendResponse({ success: true });
         break;
 
       case 'EXECUTE_CLICK':
-        this.executeClick(message.payload);
+        this.triggerAutoClick();
         sendResponse({ success: true });
         break;
 
@@ -85,73 +84,28 @@ if (window.autoClickExtensionLoaded) {
     }
   }
 
-  setupHoverDetection() {
-    let mouseEnterTimeout = null;
+  injectStyles() {
+    if (this.styleElement) return;
 
-    // Use document listeners with debouncing to prevent rapid-fire events
-    document.addEventListener('mouseenter', () => {
-      if (!this.settings.enabled) return;
-
-      // Clear any pending mouseenter timeout
-      if (mouseEnterTimeout) {
-        clearTimeout(mouseEnterTimeout);
+    this.styleElement = document.createElement('style');
+    this.styleElement.textContent = `
+      .ext-ac-trigger-overlay {
+        display: none !important;
       }
 
-      // Debounce mouseenter to prevent rapid-fire events
-      mouseEnterTimeout = setTimeout(() => {
-        if (!this.isHovering) {
-          console.log('Auto-Click: Mouse entered page');
-          this.isHovering = true;
-          this.startHoverTimer();
-        }
-        mouseEnterTimeout = null;
-      }, 50);
-    });
-
-    document.addEventListener('mouseleave', () => {
-      // Clear any pending mouseenter timeout
-      if (mouseEnterTimeout) {
-        clearTimeout(mouseEnterTimeout);
-        mouseEnterTimeout = null;
+      html:hover .ext-ac-trigger-overlay.ext-ac-active {
+        display: block !important;
       }
+    `;
 
-      console.log('Auto-Click: Mouse left page');
-      this.isHovering = false;
-      this.hideOverlay();
-      this.clearHoverTimer();
-    });
-  }
-
-  startHoverTimer() {
-    // Prevent multiple timers
-    if (this.hoverTimer) {
-      console.log('Auto-Click: Timer already running, skipping...');
-      return;
-    }
-
-    console.log(`Auto-Click: Starting timer for ${this.settings.debounceMs}ms`);
-
-    this.hoverTimer = setTimeout(() => {
-      if (this.isHovering && this.settings.enabled) {
-        console.log('Auto-Click: Timer triggered, showing overlay...');
-        this.showOverlay();
-      }
-      this.hoverTimer = null;
-    }, this.settings.debounceMs);
-  }
-
-  clearHoverTimer() {
-    if (this.hoverTimer) {
-      clearTimeout(this.hoverTimer);
-      this.hoverTimer = null;
-    }
+    document.head.appendChild(this.styleElement);
   }
 
   createOverlayButton() {
     if (this.overlayButton) return;
 
     this.overlayButton = document.createElement('div');
-    this.overlayButton.id = 'auto-click-overlay-button';
+    this.overlayButton.className = 'ext-ac-trigger-overlay';
     this.overlayButton.style.cssText = `
       position: fixed;
       top: 0;
@@ -160,7 +114,6 @@ if (window.autoClickExtensionLoaded) {
       height: 100vh;
       background: rgba(59, 130, 246, 0.3);
       z-index: 2147483647;
-      display: none;
       cursor: pointer;
       backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
@@ -193,25 +146,35 @@ if (window.autoClickExtensionLoaded) {
       e.preventDefault();
       e.stopPropagation();
       console.log('Auto-Click: Overlay clicked, triggering auto-click');
-      this.hideOverlay();
       this.triggerAutoClick();
     });
 
     document.body.appendChild(this.overlayButton);
   }
 
-  showOverlay() {
-    if (!this.overlayButton) {
-      this.createOverlayButton();
-    }
-    this.overlayButton.style.display = 'block';
-    console.log('Auto-Click: Overlay shown');
-  }
+  updateOverlayVisibility() {
+    if (!this.overlayButton) return;
 
-  hideOverlay() {
-    if (this.overlayButton) {
-      this.overlayButton.style.display = 'none';
-      console.log('Auto-Click: Overlay hidden');
+    const currentDomain = window.location.hostname;
+
+    // Find active selectors for current domain or global selectors
+    const domainSelectors = this.settings.selectors.filter(s =>
+      s.enabled && s.domain === currentDomain
+    );
+
+    const globalSelectors = this.settings.selectors.filter(s =>
+      s.enabled && !s.domain
+    );
+
+    const hasSelectors = domainSelectors.length > 0 || globalSelectors.length > 0;
+
+    // Add/remove active class based on enabled state and selector existence
+    if (this.settings.enabled && hasSelectors) {
+      this.overlayButton.classList.add('ext-ac-active');
+      console.log('Auto-Click: Overlay enabled (will show on hover)');
+    } else {
+      this.overlayButton.classList.remove('ext-ac-active');
+      console.log('Auto-Click: Overlay disabled');
     }
   }
 

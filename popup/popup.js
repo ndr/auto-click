@@ -16,7 +16,6 @@ class PopupManager {
       statusDot: document.getElementById('statusDot'),
       statusText: document.getElementById('statusText'),
       selectorCount: document.getElementById('selectorCount'),
-      debounceValue: document.getElementById('debounceValue'),
       currentDomain: document.getElementById('currentDomain'),
       openOptionsBtn: document.getElementById('openOptionsBtn'),
       testClickBtn: document.getElementById('testClickBtn'),
@@ -83,7 +82,6 @@ class PopupManager {
     // Update stats
     const activeSelectors = this.settings.selectors.filter(s => s.enabled);
     this.elements.selectorCount.textContent = activeSelectors.length;
-    this.elements.debounceValue.textContent = `${this.settings.debounceMs}ms`;
 
     // Update current domain
     if (this.currentTab && this.currentTab.url) {

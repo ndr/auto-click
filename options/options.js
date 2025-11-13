@@ -4,7 +4,6 @@ class OptionsManager {
   constructor() {
     this.settings = {
       enabled: false,
-      debounceMs: 1000,
       toastPosition: 'top-right',
       selectors: []
     };
@@ -18,7 +17,6 @@ class OptionsManager {
     // Get DOM elements
     this.elements = {
       enabledToggle: document.getElementById('enabledToggle'),
-      debounceInput: document.getElementById('debounceInput'),
       toastPositionSelect: document.getElementById('toastPositionSelect'),
       selectorsContainer: document.getElementById('selectorsContainer'),
       emptyState: document.getElementById('emptyState'),
@@ -52,7 +50,6 @@ class OptionsManager {
   setupEventListeners() {
     // General settings
     this.elements.enabledToggle.addEventListener('change', () => this.saveSettings());
-    this.elements.debounceInput.addEventListener('input', () => this.saveSettings());
     this.elements.toastPositionSelect.addEventListener('change', () => this.saveSettings());
 
     // Selector management
@@ -97,7 +94,6 @@ class OptionsManager {
   async saveSettings() {
     // Get values from UI
     this.settings.enabled = this.elements.enabledToggle.checked;
-    this.settings.debounceMs = parseInt(this.elements.debounceInput.value) || 1000;
     this.settings.toastPosition = this.elements.toastPositionSelect.value;
 
     try {
@@ -118,7 +114,6 @@ class OptionsManager {
   updateUI() {
     // Update form values
     this.elements.enabledToggle.checked = this.settings.enabled;
-    this.elements.debounceInput.value = this.settings.debounceMs;
     this.elements.toastPositionSelect.value = this.settings.toastPosition;
 
     // Update selectors display
